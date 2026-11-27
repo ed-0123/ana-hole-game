@@ -1,4 +1,4 @@
-// ==================== セットアップ ====================
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const W = canvas.width;
@@ -31,7 +31,8 @@ const tutorialStartButton = document.getElementById('btn-tutorial-ok');
 
 let tutorialCompleted = false;
 let tutorialHoldTimer = null;
-// ==================== 定数 ====================
+
+// ==================== CONSTANTS ====================
 const ROAD_Y = H / 2;
 const ROAD_HEIGHT = 80;
 const HOLE_WIDTH = 70;
@@ -52,7 +53,7 @@ const LEVELS = [
   { target: 20, speed: 4.8, spawnInterval: 900 },
 ];
 
-// ==================== 状態 ====================
+// ==================== STATE ====================
 let player, holes, lives, gameState;
 let currentLevel, levelProgress, totalScore;
 let spawnTimer, spawnInterval, playerSpeed;
@@ -62,7 +63,7 @@ let falling = null;
 let playerName = '';
 let startTime = 0;
 
-// ==================== 初期化 ====================
+// ==================== INITIALIZATION ====================
 function initGame() {
   currentLevel = 0;
   totalScore = 0;
@@ -87,10 +88,11 @@ function startLevel() {
   updateHUD();
 }
 
-// ==================== 画面切替 ====================
+// ==================== SCREEN CONTROL ====================
 function showScreen(el) {
   [menu, nameInputScreen, tutorialScreen, leaderboardScreen, overlay, resultScreen, pauseScreen]
     .forEach(s => s.classList.add('hidden'));
+
   if (el) el.classList.remove('hidden');
 }
 
@@ -101,12 +103,13 @@ function showMenu() {
   showScreen(menu);
 }
 
-// ==================== 入力 ====================
+// ==================== INPUT ====================
 function getPointerPos(e) {
   const rect = canvas.getBoundingClientRect();
   const scaleX = W / rect.width;
   const scaleY = H / rect.height;
   let cx, cy;
+
   if (e.touches) {
     cx = e.touches[0].clientX;
     cy = e.touches[0].clientY;
@@ -114,11 +117,13 @@ function getPointerPos(e) {
     cx = e.clientX;
     cy = e.clientY;
   }
+
   return { x: (cx - rect.left) * scaleX, y: (cy - rect.top) * scaleY };
 }
 
 canvas.addEventListener('mousedown', (e) => {
   if (gameState !== 'playing') return;
+
   const pos = getPointerPos(e);
   isHolding = true;
   holdX = pos.x;
@@ -131,6 +136,7 @@ window.addEventListener('mouseup', () => {
 
 canvas.addEventListener('touchstart', (e) => {
   if (gameState !== 'playing') return;
+
   e.preventDefault();
   const pos = getPointerPos(e);
   isHolding = true;
@@ -160,7 +166,7 @@ function isHoleHolded(h) {
   );
 }
 
-// ==================== 更新 ====================
+// ==================== UPDATE ====================
 function update(now, dt) {
   if (falling) {
     falling.y += falling.vy;
@@ -178,6 +184,7 @@ function update(now, dt) {
         spawnTimer = 0;
       }
     }
+
     return;
   }
 
@@ -189,10 +196,12 @@ function update(now, dt) {
   if (spawnTimer > spawnInterval) {
     spawnTimer = 0;
     spawnHole();
+
     playerSpeed = Math.min(
       playerSpeed + 0.03,
       LEVELS[currentLevel].speed + 1.5
     );
+
     spawnInterval = Math.max(
       spawnInterval - 20,
       LEVELS[currentLevel].spawnInterval - 400
@@ -263,7 +272,7 @@ function update(now, dt) {
   }
 }
 
-// ==================== 穴生成 ====================
+// ==================== HOLE SPAWNING ====================
 function spawnHole() {
   const active = holes.filter(h => !h.passed);
 
@@ -305,7 +314,7 @@ function spawnHole() {
   });
 }
 
-// ==================== 描画 ====================
+// ==================== DRAWING ====================
 function render(now) {
   ctx.fillStyle = '#0a0e27';
   ctx.fillRect(0, 0, W, H);
@@ -457,7 +466,7 @@ function drawHole(h, now) {
   ctx.restore();
 }
 
-// ==================== キャラクター ====================
+// ==================== CHARACTER ====================
 function drawHuman(x, y, walking, rotate = 0) {
   ctx.save();
   ctx.translate(x, y);
@@ -539,7 +548,7 @@ function updateHUD() {
   elName.textContent = playerName ? `👤 ${playerName}` : '';
 }
 
-// ==================== レベルクリア ====================
+// ==================== LEVEL COMPLETE ====================
 function levelComplete() {
   gameState = 'over';
   pauseButton.style.display = 'none';
@@ -603,7 +612,7 @@ function showResult(title, color) {
   showScreen(resultScreen);
 }
 
-// ==================== ランキング ====================
+// ==================== LEADERBOARD ====================
 function getRanking() {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
@@ -665,7 +674,7 @@ function escapeHtml(s) {
   }[c]));
 }
 
-// ==================== メインループ ====================
+// ==================== MAIN LOOP ====================
 let lastTime = 0;
 
 function loop(now) {
@@ -676,10 +685,12 @@ function loop(now) {
     update(now, dt);
   }
 
-  ctx.clearRect(0, 0, W, H);
-  render(now);
-
-  requestAnimationFrame(loop);
+  // Stop rendering after the Quit button is pressed.
+  if (gameState !== 'quit') {
+    ctx.clearRect(0, 0, W, H);
+    render(now);
+    requestAnimationFrame(loop);
+  }
 }
 
 // ==================== START ====================
@@ -721,7 +732,7 @@ document.getElementById('btn-pause-menu').addEventListener('click', () => {
   showMenu();
 });
 
-// ==================== ボタンイベント ====================
+// ==================== BUTTON EVENTS ====================
 document.getElementById('btn-start').addEventListener('click', () => {
   showScreen(nameInputScreen);
   inputName.value = '';
@@ -733,17 +744,23 @@ document.getElementById('btn-leaderboard').addEventListener('click', () => {
   showScreen(leaderboardScreen);
 });
 
+// QUIT BUTTON
 document.getElementById('btn-quit').addEventListener('click', () => {
+  gameState = 'quit';
+  isHolding = false;
+  pauseButton.style.display = 'none';
+
+  showScreen(null);
+
+  ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#0a0e27';
   ctx.fillRect(0, 0, W, H);
 
   ctx.fillStyle = '#fff';
   ctx.font = '32px sans-serif';
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillText('またね！', W / 2, H / 2);
-
-  showScreen(null);
-  gameState = 'quit';
 });
 
 document.getElementById('btn-name-ok').addEventListener('click', () => {
@@ -775,7 +792,6 @@ inputName.addEventListener('keypress', (e) => {
 });
 
 // ==================== INTERACTIVE TUTORIAL ====================
-
 tutorialHole.addEventListener('pointerdown', (e) => {
   e.preventDefault();
 
@@ -820,6 +836,7 @@ tutorialStartButton.addEventListener('click', () => {
   initGame();
   startPlaying();
 });
+
 document.getElementById('btn-leaderboard-back').addEventListener('click', showMenu);
 
 document.getElementById('btn-leaderboard-reset').addEventListener('click', () => {
@@ -829,19 +846,20 @@ document.getElementById('btn-leaderboard-reset').addEventListener('click', () =>
   }
 });
 
-// レベルクリア画面の「次へ」ボタン
+// Level clear: Next button
 document.getElementById('btn-restart').addEventListener('click', () => {
   currentLevel++;
   startLevel();
   startPlaying();
 });
-// レベルクリア画面の「メニューに戻る」ボタン
+
+// Level clear: Return to menu
 document.getElementById('btn-level-menu').addEventListener('click', () => {
   initGame();
   showMenu();
 });
 
-// リザルト画面ボタン
+// Result screen buttons
 document.getElementById('btn-result-retry').addEventListener('click', () => {
   initGame();
   startPlaying();
@@ -852,7 +870,7 @@ document.getElementById('btn-result-menu').addEventListener('click', () => {
   showMenu();
 });
 
-// ==================== 起動 ====================
+// ==================== INITIAL STARTUP ====================
 player = {
   x: 60,
   y: ROAD_Y,
