@@ -1,0 +1,501 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0a0e27;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Segoe UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  color: #fff;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game-wrapper { position: relative; }
+
+canvas {
+  border: 2px solid #2a3a6a;
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(100, 150, 255, 0.3);
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+  max-width: 95vw;
+  height: auto;
+}
+
+#hud {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 0 10px;
+}
+
+#hud span { text-shadow: 0 0 10px currentColor; }
+#info-level { color: #64b5ff; }
+#info-progress { color: #ffd700; }
+#info-life { color: #ff3366; }
+#info-name { color: #64ff96; }
+
+/* 画面共通 */
+.screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 14, 39, 0.95);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  gap: 18px;
+  padding: 30px;
+  text-align: center;
+  z-index: 10;
+}
+
+.screen.hidden { display: none; }
+
+.screen h1 {
+  font-size: 40px;
+  color: #64b5ff;
+  text-shadow: 0 0 20px #64b5ff;
+  margin-bottom: 20px;
+}
+
+.screen p {
+  font-size: 16px;
+  color: #ccc;
+  line-height: 1.8;
+}
+
+/* ボタン */
+.menu-btn {
+  min-width: 220px;
+  padding: 14px 36px;
+  font-size: 18px;
+  font-weight: bold;
+  background: #64b5ff;
+  color: #0a0e27;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 20px #64b5ff;
+  transition: transform 0.15s;
+}
+
+.menu-btn:hover { transform: scale(1.05); }
+
+.menu-btn.back {
+  background: #4466aa;
+  box-shadow: 0 0 15px #4466aa;
+}
+
+.menu-btn.danger {
+  background: #ff3366;
+  box-shadow: 0 0 15px #ff3366;
+}
+
+/* 名前入力 */
+#player-name {
+  padding: 12px 20px;
+  font-size: 20px;
+  width: 280px;
+  text-align: center;
+  border: 2px solid #64b5ff;
+  border-radius: 8px;
+  background: #1a2140;
+  color: #fff;
+  outline: none;
+}
+
+#player-name:focus {
+  border-color: #64ff96;
+  box-shadow: 0 0 15px #64ff96;
+}
+
+/* チュートリアル */
+.tutorial-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 18px;
+  text-align: left;
+  background: #1a2140;
+  padding: 20px 30px;
+  border-radius: 12px;
+  border: 2px solid #2a3a6a;
+}
+
+/* ランキング */
+#leaderboard-list, #result-ranking {
+  width: 80%;
+  max-width: 500px;
+  background: #1a2140;
+  border-radius: 8px;
+  padding: 15px 25px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+#result-ranking { padding: 12px 20px; max-height: 220px; margin-top: 10px; }
+
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(100, 150, 255, 0.2);
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.rank-row:last-child { border-bottom: none; }
+
+.rank-pos {
+  color: #ffd700;
+  font-weight: bold;
+  width: 40px;
+  text-align: left;
+}
+
+.rank-name {
+  flex: 1;
+  text-align: left;
+  color: #64b5ff;
+}
+
+.rank-score {
+  color: #ffd700;
+  font-weight: bold;
+  width: 80px;
+  text-align: right;
+}
+
+.rank-level {
+  color: #64ff96;
+  width: 70px;
+  text-align: right;
+}
+
+.rank-empty {
+  color: #666;
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+}
+
+/* PAUSE BUTTON */
+.pause-btn {
+  display: none;
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 20;
+  padding: 9px 18px;
+  border: 1px solid #64b5ff;
+  border-radius: 7px;
+  background: rgba(10, 14, 39, 0.9);
+  color: #64b5ff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(100, 181, 255, 0.5);
+}
+
+.pause-btn:hover {
+  background: #64b5ff;
+  color: #0a0e27;
+  transform: scale(1.05);
+}
+
+#pause-screen h1 {
+  color: #ffd700;
+  text-shadow: 0 0 20px #ffd700;
+}* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0a0e27;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Segoe UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  color: #fff;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game-wrapper { position: relative; }
+
+canvas {
+  border: 2px solid #2a3a6a;
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(100, 150, 255, 0.3);
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+  max-width: 95vw;
+  height: auto;
+}
+
+#hud {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 0 10px;
+}
+
+#hud span { text-shadow: 0 0 10px currentColor; }
+#info-level { color: #64b5ff; }
+#info-progress { color: #ffd700; }
+#info-life { color: #ff3366; }
+#info-name { color: #64ff96; }
+
+/* 画面共通 */
+.screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 14, 39, 0.95);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  gap: 18px;
+  padding: 30px;
+  text-align: center;
+  z-index: 10;
+}
+
+.screen.hidden { display: none; }
+
+.screen h1 {
+  font-size: 40px;
+  color: #64b5ff;
+  text-shadow: 0 0 20px #64b5ff;
+  margin-bottom: 20px;
+}
+
+.screen p {
+  font-size: 16px;
+  color: #ccc;
+  line-height: 1.8;
+}
+
+/* ボタン */
+.menu-btn {
+  min-width: 220px;
+  padding: 14px 36px;
+  font-size: 18px;
+  font-weight: bold;
+  background: #64b5ff;
+  color: #0a0e27;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 20px #64b5ff;
+  transition: transform 0.15s;
+}
+
+.menu-btn:hover { transform: scale(1.05); }
+
+.menu-btn.back {
+  background: #4466aa;
+  box-shadow: 0 0 15px #4466aa;
+}
+
+.menu-btn.danger {
+  background: #ff3366;
+  box-shadow: 0 0 15px #ff3366;
+}
+
+/* 名前入力 */
+#player-name {
+  padding: 12px 20px;
+  font-size: 20px;
+  width: 280px;
+  text-align: center;
+  border: 2px solid #64b5ff;
+  border-radius: 8px;
+  background: #1a2140;
+  color: #fff;
+  outline: none;
+}
+
+#player-name:focus {
+  border-color: #64ff96;
+  box-shadow: 0 0 15px #64ff96;
+}
+
+/* チュートリアル */
+.tutorial-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 18px;
+  text-align: left;
+  background: #1a2140;
+  padding: 20px 30px;
+  border-radius: 12px;
+  border: 2px solid #2a3a6a;
+}
+
+/* ランキング */
+#leaderboard-list, #result-ranking {
+  width: 80%;
+  max-width: 500px;
+  background: #1a2140;
+  border-radius: 8px;
+  padding: 15px 25px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+#result-ranking { padding: 12px 20px; max-height: 220px; margin-top: 10px; }
+
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(100, 150, 255, 0.2);
+  font-size: 16px;
+  border-radius: 4px;
+}
+
+.rank-row:last-child { border-bottom: none; }
+
+.rank-pos {
+  color: #ffd700;
+  font-weight: bold;
+  width: 40px;
+  text-align: left;
+}
+
+.rank-name {
+  flex: 1;
+  text-align: left;
+  color: #64b5ff;
+}
+
+.rank-score {
+  color: #ffd700;
+  font-weight: bold;
+  width: 80px;
+  text-align: right;
+}
+
+.rank-level {
+  color: #64ff96;
+  width: 70px;
+  text-align: right;
+}
+
+.rank-empty {
+  color: #666;
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+}
+
+/* PAUSE BUTTON */
+.pause-btn {
+  display: none;
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 20;
+  padding: 9px 18px;
+  border: 1px solid #64b5ff;
+  border-radius: 7px;
+  background: rgba(10, 14, 39, 0.9);
+  color: #64b5ff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(100, 181, 255, 0.5);
+}
+
+.pause-btn:hover {
+  background: #64b5ff;
+  color: #0a0e27;
+  transform: scale(1.05);
+}
+
+#pause-screen h1 {
+  color: #ffd700;
+  text-shadow: 0 0 20px #ffd700;
+}
+/* INTERACTIVE TUTORIAL */
+
+.tutorial-practice {
+  width: min(520px, 85%);
+  padding: 15px;
+  background: #1a2140;
+  border: 2px solid #2a3a6a;
+  border-radius: 12px;
+}
+
+.tutorial-road {
+  position: relative;
+  width: 100%;
+  height: 80px;
+  background: #2a3a6a;
+  border-top: 2px solid #64b5ff;
+  border-bottom: 2px solid #64b5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tutorial-hole {
+  width: 70px;
+  height: 60px;
+  background: #000;
+  border: 4px solid #ff3366;
+  box-shadow: 0 0 20px #ff3366;
+  color: #ff3366;
+  font-size: 36px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+#tutorial-hole.holded {
+  background: #64ff96;
+  border-color: #64ff96;
+  color: #0a0e27;
+  box-shadow: 0 0 25px #64ff96;
+}
+
+#tutorial-status {
+  color: #ffd700;
+  font-size: 17px;
+  min-height: 28px;
+}
+
+#btn-tutorial-ok:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}

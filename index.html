@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>穴ホール</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="game" width="1200" height="400"></canvas>
+
+    <div id="hud">
+      <span id="info-level">レベル: 1</span>
+      <span id="info-progress">穴: 0 / 10</span>
+      <span id="info-life">ライフ: ❤️❤️❤️</span>
+      <span id="info-name"></span>
+    </div>
+
+    <button id="btn-pause" class="pause-btn" type="button">Ⅱ PAUSE</button>
+
+    <div id="menu" class="screen">
+      <h1>穴ホール</h1>
+      <button id="btn-start" class="menu-btn">スタート</button>
+      <button id="btn-leaderboard" class="menu-btn">ランキング</button>
+      <button id="btn-quit" class="menu-btn">終了</button>
+    </div>
+
+    <div id="name-input" class="screen hidden">
+      <h1>名前を入力</h1>
+      <input type="text" id="player-name" maxlength="10" placeholder="なまえ" autocomplete="off">
+      <button id="btn-name-ok" class="menu-btn">決定</button>
+      <button id="btn-name-back" class="menu-btn back">戻る</button>
+    </div>
+
+    <div id="tutorial" class="screen hidden">
+      <h1>チュートリアル</h1>
+
+      <p id="tutorial-instruction">
+        穴を押さえて、ふさいでみよう！
+      </p>
+
+      <div class="tutorial-practice">
+        <div class="tutorial-road">
+          <div id="tutorial-hole">
+            !
+          </div>
+        </div>
+      </div>
+
+      <p id="tutorial-status">
+        穴をマウスで押し続けてください
+      </p>
+
+      <button id="btn-tutorial-ok" class="menu-btn" disabled>
+        スタート
+      </button>
+    </div>
+
+    <div id="leaderboard" class="screen hidden">
+      <h1>🏆 ランキング</h1>
+      <div id="leaderboard-list"></div>
+      <button id="btn-leaderboard-back" class="menu-btn back">戻る</button>
+      <button id="btn-leaderboard-reset" class="menu-btn danger">リセット</button>
+    </div>
+
+    <div id="pause-screen" class="screen hidden">
+      <h1>PAUSE</h1>
+      <button id="btn-resume" class="menu-btn">つづける</button>
+      <button id="btn-pause-menu" class="menu-btn back">メニューに戻る</button>
+    </div>
+
+    <div id="overlay" class="screen hidden">
+      <h1 id="overlay-title">レベル 1 クリア！</h1>
+      <p id="overlay-text"></p>
+      <button id="btn-restart" class="menu-btn">次へ</button>
+      <button id="btn-level-menu" class="menu-btn back">メニューに戻る</button>
+    </div>
+
+    <div id="result" class="screen hidden">
+      <h1 id="result-title">ゲームオーバー</h1>
+      <p id="result-score" style="font-size:24px;color:#ffd700;margin-bottom:10px;"></p>
+      <div id="result-ranking"></div>
+      <div style="display:flex;gap:12px;margin-top:20px;">
+        <button id="btn-result-retry" class="menu-btn">もう一度</button>
+        <button id="btn-result-menu" class="menu-btn back">メニュー</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
