@@ -6,6 +6,7 @@ const H = canvas.height;
 
 const elLevel = document.getElementById('info-level');
 const elProgress = document.getElementById('info-progress');
+const elScore = document.getElementById('info-score');
 const elLife = document.getElementById('info-life');
 const elName = document.getElementById('info-name');
 
@@ -547,6 +548,7 @@ function drawFallingPlayer() {
 function updateHUD() {
   elLevel.textContent = `レベル: ${currentLevel + 1} / ${LEVELS.length}`;
   elProgress.textContent = `穴: ${levelProgress} / ${LEVELS[currentLevel].target}`;
+  elScore.textContent = `スコア: ${totalScore}`;
   elLife.textContent = `ライフ: ${'❤️'.repeat(Math.max(0, lives))}`;
   elName.textContent = playerName ? `👤 ${playerName}` : '';
 }
@@ -698,12 +700,43 @@ function loop(now) {
 
 // ==================== START ====================
 function startPlaying() {
-  gameState = 'playing';
-  pauseButton.style.display = 'block';
-  startTime = performance.now();
-  lastTime = performance.now();
-  spawnTimer = 0;
+  const countdown = document.getElementById('countdown');
+
+  gameState = 'countdown';
+  isHolding = false;
+  pauseButton.style.display = 'none';
+
   showScreen(null);
+
+  let count = 3;
+
+  countdown.textContent = count;
+  countdown.classList.remove('hidden');
+
+  const timer = setInterval(() => {
+    count--;
+
+    if (count > 0) {
+      countdown.textContent = count;
+    } else {
+      clearInterval(timer);
+
+      countdown.textContent = 'START!';
+      countdown.style.color = '#64ff96';
+
+      setTimeout(() => {
+        countdown.classList.add('hidden');
+        countdown.style.color = '';
+
+        gameState = 'playing';
+        pauseButton.style.display = 'block';
+
+        startTime = performance.now();
+        lastTime = performance.now();
+        spawnTimer = 0;
+      }, 600);
+    }
+  }, 1000);
 }
 
 // ==================== PAUSE ====================

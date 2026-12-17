@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>穴ホール</title>
+  <title>ホールキーパー</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <div id="game-wrapper">
     <canvas id="game" width="1200" height="400"></canvas>
+    <div id="countdown" class="hidden"></div>
 
     <div id="hud">
       <span id="info-level">レベル: 1</span>
-      <span id="info-progress">穴: 0 / 10</span>
+      <span id="info-progress">穴: 0 / 15</span>
+      <span id="info-score">スコア: 0</span>
       <span id="info-life">ライフ: ❤️❤️❤️</span>
       <span id="info-name"></span>
     </div>
@@ -20,11 +24,12 @@
     <button id="btn-pause" class="pause-btn" type="button">Ⅱ PAUSE</button>
 
     <div id="menu" class="screen">
-      <h1>穴ホール</h1>
+      <h1>ホールキーパー</h1>
       <button id="btn-start" class="menu-btn">スタート</button>
       <button id="btn-leaderboard" class="menu-btn">ランキング</button>
       <button id="btn-quit" class="menu-btn">終了</button>
     </div>
+
 
     <div id="name-input" class="screen hidden">
       <h1>名前を入力</h1>
@@ -90,4 +95,5 @@
 
   <script src="game.js"></script>
 </body>
+
 </html>
